@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>12-Week Upper Body Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 110px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      background: var(--card-alt);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .nav-tab {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .day-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .day-card:active { transform: scale(0.99); }
+    .day-card:hover { border-color: var(--accent); }
+
+    .day-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .day-title { font-size: 1.1rem; font-weight: 700; }
+    .day-sub { color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+    .last-done { color: var(--success); font-size: 0.78rem; margin-top: 8px; font-weight: 600; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-success { background: var(--success); color: #052e16; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: auto;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .workout-controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .timer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .timer-label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.05em; }
+    .timer-value { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
+
+    .status-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+    }
+
+    .status-pill.live {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+    }
+
+    .exercise-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .superset-group {
+      border: 1px solid var(--accent-dark);
+      background: rgba(56, 189, 248, 0.04);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .superset-banner {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .superset-group .exercise-block {
+      margin-bottom: 10px;
+    }
+    .superset-group .exercise-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .ex-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .ex-order {
+      background: var(--card-alt);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .ex-name { font-weight: 700; font-size: 1rem; flex: 1; }
+    .ex-meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
+
+    .set-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .set-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      padding-bottom: 6px;
+    }
+
+    .set-table td {
+      padding: 5px 4px;
+      text-align: center;
+    }
+
+    .set-num {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    input[type="number"] {
+      width: 72px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .check-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: transparent;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .check-btn.done {
+      background: var(--success);
+      border-color: var(--success);
+      color: #052e16;
+    }
+
+    .check-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Floating Rest Bar */
+    .rest-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #020617;
+      border-top: 2px solid var(--accent);
+      padding: 12px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 100;
+      box-shadow: 0 -8px 24px rgba(0,0,0,0.6);
+    }
+
+    .rest-bar.active { display: flex; }
+
+    .rest-info { display: flex; flex-direction: column; }
+    .rest-title { font-size: 0.75rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .rest-clock { font-size: 1.7rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .rest-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .rest-actions { display: flex; gap: 8px; }
+    .rest-btn {
+      background: var(--card-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .finisher-box {
+      background: var(--bg);
+      border: 1px dashed var(--warning);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .finisher-clock {
+      font-size: 1.8rem;
+      font-weight: 900;
+      margin: 6px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 10px 16px;
+      border-radius: 999px;
+      z-index: 200;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      display: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>12-Week Upper Body</h1>
+  <span class="badge" id="weekBadge">Week 1 / 12</span>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<div class="container" id="app"></div>
+
+<div class="rest-bar" id="restBar">
+  <div class="rest-info">
+    <span class="rest-title" id="restLabel">Rest Timer (90s)</span>
+    <span class="rest-clock" id="restClock">01:30</span>
+    <span class="rest-sub" id="restNextHint">Next set ready soon</span>
+  </div>
+  <div class="rest-actions">
+    <button class="rest-btn" onclick="adjustRest(-15)">-15s</button>
+    <button class="rest-btn" onclick="adjustRest(15)">+15s</button>
+    <button class="rest-btn" style="background:var(--accent);color:#0f172a;" onclick="stopRest()">Skip</button>
+  </div>
+</div>
+
+<script>
+const PROGRAMME = [
+  {
+    id: "mon",
+    day: "Monday",
+    title: "Chest & Triceps",
+    subtitle: "Strength & Pressing Base • ~42 mins",
+    blocks: [
+      {
+        type: "single",
+        exercises: [
+          { id: "mon_a", order: "A", name: "Incline Barbell Bench Press", sets: 4, targetReps: "6-8", defaultWeight: 55, note: "Explosive press, 3-sec lower" }
+        ]
+      },
+      {
+        type: "single",
+        exercises: [
+          { id: "mon_b", order: "B", name: "Flat Dumbbell Bench Press", sets: 3, targetReps: "8-10", defaultWeight: 22.5, note: "Weight per hand • Full stretch at bottom" }
+        ]
+      },
+      {
+        type: "superset",
+        label: "Superset C • Do C1 then C2, then 90s rest",
+        exercises: [
+          { id: "mon_c1", order: "C1", name: "Close-Grip Barbell Bench Press", sets: 3, targetReps: "8-10", defaultWeight: 50, note: "Elbows tucked, triceps drive" },
+          { id: "mon_c2", order: "C2", name: "Cable Chest Flys (Functional Trainer)", sets: 3, targetReps: "12-15", defaultWeight: 20, note: "Per side • Squeeze peak contraction" }
+        ]
+      },
+      {
+        type: "superset",
+        label: "Superset D • Do D1 then D2, then 90s rest",
+        exercises: [
+          { id: "mon_d1", order: "D1", name: "Cable Tricep Rope Pushdowns", sets: 3, targetReps: "12-15", defaultWeight: 22.5, note: "Lock elbows to ribs" },
+          { id: "mon_d2", order: "D2", name: "Dumbbell Lateral Raises", sets: 3, targetReps: "12-15", defaultWeight: 10, note: "Per hand • Controlled raise, no swing" }
+        ]
+      },
+      {
+        type: "finisher",
+        order: "E",
+        name: "Battle Ropes (Alternating Waves)",
+        rounds: 4,
+        workSec: 20,
+        restSec: 40,
+        note: "Max upper-body output"
+      }
+    ]
+  },
+  {
+    id: "wed",
+    day: "Wednesday",
+    title: "Shoulders & Back",
+    subtitle: "Width, Thickness & Rear Delts • ~43 mins",
+    blocks: [
+      {
+        type: "single",
+        exercises: [
+          { id: "wed_a", order: "A", name: "Seated Dumbbell Shoulder Press", sets: 4, targetReps: "6-8", defaultWeight: 17.5, note: "Per hand • Full range, brace core" }
+        ]
+      },
+      {
+        type: "single",
+        exercises: [
+          { id: "wed_b", order: "B", name: "Barbell Bent-Over Rows", sets: 4, targetReps: "8", defaultWeight: 65, note: "Pull to lower ribs, flat back" }
+        ]
+      },
+      {
+        type: "superset",
+        label: "Superset C • Do C1 then C2, then 90s rest",
+        exercises: [
+          { id: "wed_c1", order: "C1", name: "Single-Arm Cable / DB Row", sets: 3, targetReps: "10-12", defaultWeight: 22.5, note: "Control the eccentric" },
+          { id: "wed_c2", order: "C2", name: "Cable Face Pulls", sets: 3, targetReps: "15", defaultWeight: 25, note: "Pull to forehead, external rotate" }
+        ]
+      },
+      {
+        type: "superset",
+        label: "Superset D • Do D1 then D2, then 90s rest",
+        exercises: [
+          { id: "wed_d1", order: "D1", name: "Barbell Bicep Curls", sets: 3, targetReps: "8-10", defaultWeight: 22.5, note: "Strict form, no hip drive" },
+          { id: "wed_d2", order: "D2", name: "Dumbbell Rear Delt Flys", sets: 3, targetReps: "12-15", defaultWeight: 7.5, note: "Per hand • Incline bench, lead with pinkies" }
+        ]
+      },
+      {
+        type: "finisher",
+        order: "E",
+        name: "Assault Bike Sprints",
+        rounds: 4,
+        workSec: 15,
+        restSec: 45,
+        note: "15s all-out sprint / 45s easy cruise"
+      }
+    ]
+  },
+  {
+    id: "fri",
+    day: "Friday",
+    title: "Upper Hypertrophy & Arms",
+    subtitle: "Volume & Arm Pump • ~44 mins",
+    blocks: [
+      {
+        type: "single",
+        exercises: [
+          { id: "fri_a", order: "A", name: "Barbell Back Squat (or Goblet Squat)", sets: 3, targetReps: "8", defaultWeight: 90, note: "Maintains full-body anabolic drive" }
+        ]
+      },
+      {
+        type: "superset",
+        label: "Superset B • Do B1 then B2, then 90s rest",
+        exercises: [
+          { id: "fri_b1", order: "B1", name: "Incline Dumbbell Chest Press", sets: 3, targetReps: "10-12", defaultWeight: 20, note: "Per hand • 30-degree bench angle" },
+          { id: "fri_b2", order: "B2", name: "Lat Pulldown / Pull-Ups", sets: 3, targetReps: "10-12", defaultWeight: 55, note: "Full lat stretch at top" }
+        ]
+      },
+      {
+        type: "superset",
+        label: "Superset C • Do C1 then C2, then 90s rest",
+        exercises: [
+          { id: "fri_c1", order: "C1", name: "Incline Dumbbell Curls", sets: 3, targetReps: "10-12", defaultWeight: 15, note: "Per hand • Keep elbows pinned back" },
+          { id: "fri_c2", order: "C2", name: "Overhead Cable Tricep Extensions", sets: 3, targetReps: "10-12", defaultWeight: 20, note: "Full stretch behind head" }
+        ]
+      },
+      {
+        type: "superset",
+        label: "Superset D • Do D1 then D2, then 90s rest",
+        exercises: [
+          { id: "fri_d1", order: "D1", name: "Dumbbell Hammer Curls", sets: 3, targetReps: "10-12", defaultWeight: 15, note: "Per hand • Targets brachialis thickness" },
+          { id: "fri_d2", order: "D2", name: "Cable Lateral Raises", sets: 3, targetReps: "15", defaultWeight: 7.5, note: "Constant tension at bottom" }
+        ]
+      },
+      {
+        type: "finisher",
+        order: "E",
+        name: "Battle Ropes (Double Slams)",
+        rounds: 3,
+        workSec: 20,
+        restSec: 40,
+        note: "Power & core engagement"
+      }
+    ]
+  }
+];
+
+// State
+let state = {
+  view: "home", // 'home' | 'history' | 'workout'
+  selectedDayId: null,
+  isLive: false,
+  startTime: null,
+  elapsedSec: 0,
+  sessionData: {}, // { exId: [{ weight, reps, done }] }
+  finisherDone: false
+};
+
+let sessionInterval = null;
+let restInterval = null;
+let restRemaining = 0;
+
+let finisherInterval = null;
+let finisherState = { running: false, round: 1, phase: "WORK", secLeft: 20 };
+
+// Storage Helpers
+function getSavedWeights() {
+  return JSON.parse(localStorage.getItem("upper12_weights") || "{}");
+}
+
+function saveWeights(weights) {
+  localStorage.setItem("upper12_weights", JSON.stringify(weights));
+}
+
+function getHistory() {
+  return JSON.parse(localStorage.getItem("upper12_history") || "[]");
+}
+
+function saveHistory(history) {
+  localStorage.setItem("upper12_history", JSON.stringify(history));
+}
+
+function updateWeekBadge() {
+  const history = getHistory();
+  const week = Math.min(12, Math.floor(history.length / 3) + 1);
+  document.getElementById("weekBadge").textContent = `Week ${week} / 12`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = "none"; }, 3000);
+}
+
+function playBeep(freq = 880, duration = 0.25) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch (e) {}
+}
+
+function formatTime(totalSec) {
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+// Navigation & Session Setup
+function selectWorkout(dayId) {
+  const workout = PROGRAMME.find(w => w.id === dayId);
+  const saved = getSavedWeights();
+
+  state.view = "workout";
+  state.selectedDayId = dayId;
+  state.isLive = false;
+  state.startTime = null;
+  state.elapsedSec = 0;
+  state.finisherDone = false;
+  state.sessionData = {};
+
+  workout.blocks.forEach(block => {
+    if (block.exercises) {
+      block.exercises.forEach(ex => {
+        const prev = saved[ex.id];
+        state.sessionData[ex.id] = Array.from({ length: ex.sets }, (_, i) => ({
+          weight: prev && prev[i] ? prev[i].weight : ex.defaultWeight,
+          reps: prev && prev[i] ? prev[i].reps : parseInt(ex.targetReps),
+          done: false
+        }));
+      });
+    }
+  });
+
+  render();
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  if (state.isLive) {
+    if (!confirm("Workout is currently running. Leave without finishing?")) return;
+  }
+  stopAllTimers();
+  state.view = "home";
+  state.isLive = false;
+  render();
+}
+
+function startWorkout() {
+  state.isLive = true;
+  state.startTime = Date.now();
+  state.elapsedSec = 0;
+  playBeep(660, 0.2);
+
+  sessionInterval = setInterval(() => {
+    state.elapsedSec = Math.floor((Date.now() - state.startTime) / 1000);
+    const el = document.getElementById("sessionClock");
+    if (el) el.textContent = formatTime(state.elapsedSec);
+  }, 1000);
+
+  render();
+  showToast("Workout started! Log sets as you go.");
+}
+
+function finishWorkout() {
+  if (!confirm("Finish and save this workout?")) return;
+
+  const workout = PROGRAMME.find(w => w.id === state.selectedDayId);
+  const saved = getSavedWeights();
+  let completedSets = 0;
+  let totalVolume = 0;
+
+  Object.keys(state.sessionData).forEach(exId => {
+    const sets = state.sessionData[exId];
+    saved[exId] = sets.map(s => ({ weight: Number(s.weight) || 0, reps: Number(s.reps) || 0 }));
+    sets.forEach(s => {
+      if (s.done) {
+        completedSets++;
+        totalVolume += (Number(s.weight) || 0) * (Number(s.reps) || 0);
+      }
+    });
+  });
+
+  saveWeights(saved);
+
+  const history = getHistory();
+  history.unshift({
+    date: new Date().toLocaleDateString("en-IE", { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
+    dayId: workout.id,
+    title: `${workout.day}: ${workout.title}`,
+    durationSec: state.elapsedSec,
+    completedSets,
+    totalVolume: Math.round(totalVolume),
+    details: state.sessionData
+  });
+  saveHistory(history);
+
+  stopAllTimers();
+  state.isLive = false;
+  state.view = "history";
+  updateWeekBadge();
+  render();
+  showToast("Workout saved to history!");
+}
+
+function stopAllTimers() {
+  clearInterval(sessionInterval);
+  stopRest();
+  clearInterval(finisherInterval);
+  finisherState.running = false;
+}
+
+// Set Logging & Superset Rest Logic
+function updateInput(exId, setIdx, field, val) {
+  state.sessionData[exId][setIdx][field] = val;
+}
+
+function toggleSet(blockIdx, exIdx, setIdx) {
+  if (!state.isLive) {
+    showToast("Tap 'Start Workout' first to record sets.");
+    return;
+  }
+
+  const workout = PROGRAMME.find(w => w.id === state.selectedDayId);
+  const block = workout.blocks[blockIdx];
+  const ex = block.exercises[exIdx];
+  const setObj = state.sessionData[ex.id][setIdx];
+
+  setObj.done = !setObj.done;
+
+  if (setObj.done) {
+    playBeep(520, 0.12);
+    if (block.type === "single") {
+      startRest(90, `Rest before Set ${setIdx + 2}`);
+    } else if (block.type === "superset") {
+      if (exIdx === 0 && block.exercises[1]) {
+        // Completed first exercise in superset -> NO rest, move to 2nd exercise
+        stopRest();
+        showToast(`Superset! Move straight to ${block.exercises[1].order}: ${block.exercises[1].name}`);
+      } else {
+        // Completed second exercise in superset -> 90s rest
+        startRest(90, `Superset Round ${setIdx + 1} complete • 90s rest`);
+      }
+    }
+  }
+
+  render();
+}
+
+// 90s Rest Timer
+function startRest(seconds, hint = "Rest between sets") {
+  clearInterval(restInterval);
+  restRemaining = seconds;
+  document.getElementById("restNextHint").textContent = hint;
+  document.getElementById("restClock").textContent = formatTime(restRemaining);
+  document.getElementById("restBar").classList.add("active");
+
+  restInterval = setInterval(() => {
+    restRemaining--;
+    if (restRemaining <= 0) {
+      stopRest();
+      playBeep(880, 0.35);
+      showToast("Rest complete — next set!");
+    } else {
+      document.getElementById("restClock").textContent = formatTime(restRemaining);
+    }
+  }, 1000);
+}
+
+function adjustRest(delta) {
+  restRemaining = Math.max(5, restRemaining + delta);
+  document.getElementById("restClock").textContent = formatTime(restRemaining);
+}
+
+function stopRest() {
+  clearInterval(restInterval);
+  document.getElementById("restBar").classList.remove("active");
+}
+
+// Finisher Interval Timer
+function startFinisher(blockIdx) {
+  if (!state.isLive) {
+    showToast("Tap 'Start Workout' first.");
+    return;
+  }
+  const workout = PROGRAMME.find(w => w.id === state.selectedDayId);
+  const block = workout.blocks[blockIdx];
+
+  clearInterval(finisherInterval);
+  finisherState = { running: true, round: 1, phase: "WORK", secLeft: block.workSec };
+  playBeep(880, 0.25);
+  render();
+
+  finisherInterval = setInterval(() => {
+    finisherState.secLeft--;
+    if (finisherState.secLeft <= 0) {
+      if (finisherState.phase === "WORK") {
+        if (finisherState.round >= block.rounds) {
+          clearInterval(finisherInterval);
+          finisherState.running = false;
+          state.finisherDone = true;
+          playBeep(1040, 0.4);
+          showToast("Finisher complete! Great work.");
+          render();
+          return;
+        }
+        finisherState.phase = "REST";
+        finisherState.secLeft = block.restSec;
+        playBeep(440, 0.25);
+      } else {
+        finisherState.round++;
+        finisherState.phase = "WORK";
+        finisherState.secLeft = block.workSec;
+        playBeep(880, 0.25);
+      }
+    }
+    const clockEl = document.getElementById("finisherClock");
+    const labelEl = document.getElementById("finisherPhaseLabel");
+    if (clockEl) clockEl.textContent = `${finisherState.secLeft}s`;
+    if (labelEl) labelEl.textContent = `Round ${finisherState.round}/${block.rounds} • ${finisherState.phase}`;
+  }, 1000);
+}
+
+function exportBackup() {
+  const data = {
+    weights: getSavedWeights(),
+    history: getHistory()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `upper-body-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+// Render Views
+function render() {
+  const app = document.getElementById("app");
+
+  if (state.view === "home") {
+    const history = getHistory();
+    app.innerHTML = `
+      <div class="nav-tabs">
+        <button class="nav-tab active" onclick="state.view='home';render()">Workouts</button>
+        <button class="nav-tab" onclick="state.view='history';render()">History (${history.length})</button>
+      </div>
+      <p style="color:var(--muted);font-size:0.88rem;margin-top:0;">
+        Select a session to preview exercises and target weights before starting the clock.
+      </p>
+      ${PROGRAMME.map(w => {
+        const last = history.find(h => h.dayId === w.id);
+        return `
+          <div class="day-card" onclick="selectWorkout('${w.id}')">
+            <div class="day-card-top">
+              <span class="day-title">${w.day} — ${w.title}</span>
+              <span style="color:var(--accent);font-weight:700;">Preview &rarr;</span>
+            </div>
+            <div class="day-sub">${w.subtitle}</div>
+            ${last ? `<div class="last-done">Last completed: ${last.date} (${formatTime(last.durationSec)})</div>` : `<div class="day-sub" style="margin-top:8px;font-size:0.78rem;">Not yet logged</div>`}
+          </div>
+        `;
+      }).join("")}
+    `;
+    return;
+  }
+
+  if (state.view === "history") {
+    const history = getHistory();
+    app.innerHTML = `
+      <div class="nav-tabs">
+        <button class="nav-tab" onclick="state.view='home';render()">Workouts</button>
+        <button class="nav-tab active" onclick="state.view='history';render()">History (${history.length})</button>
+      </div>
+      ${history.length === 0 ? `
+        <div class="day-card" style="text-align:center;color:var(--muted);cursor:default;">
+          No completed workouts yet. Select a day on the Workouts tab to get started!
+        </div>
+      ` : `
+        <div style="margin-bottom:12px;text-align:right;">
+          <button class="btn btn-ghost" onclick="exportBackup()">Download JSON Backup</button>
+        </div>
+        ${history.map(h => `
+          <div class="history-item">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong>${h.title}</strong>
+              <span style="color:var(--success);font-weight:700;font-size:0.85rem;">${formatTime(h.durationSec)}</span>
+            </div>
+            <div style="color:var(--muted);font-size:0.82rem;">
+              ${h.date} • ${h.completedSets} sets • ${h.totalVolume.toLocaleString()} kg total volume
+            </div>
+          </div>
+        `).join("")}
+      `}
+    `;
+    return;
+  }
+
+  if (state.view === "workout") {
+    const workout = PROGRAMME.find(w => w.id === state.selectedDayId);
+
+    app.innerHTML = `
+      <div style="margin-bottom:12px;">
+        <button class="btn btn-ghost" onclick="goHome()">&larr; Back to Overview</button>
+      </div>
+
+      <div class="workout-controls">
+        <div class="timer-row">
+          <div>
+            <div class="timer-label">Session Duration</div>
+            <div class="timer-value" id="sessionClock">${formatTime(state.elapsedSec)}</div>
+          </div>
+          <span class="status-pill ${state.isLive ? "live" : ""}">
+            ${state.isLive ? "● LIVE SESSION" : "PREVIEW MODE"}
+          </span>
+        </div>
+
+        ${!state.isLive ? `
+          <button class="btn btn-primary" onclick="startWorkout()">Start Workout</button>
+        ` : `
+          <button class="btn btn-success" onclick="finishWorkout()">Finish & Save Workout</button>
+        `}
+      </div>
+
+      <h2 style="margin:0 0 4px 0;font-size:1.2rem;">${workout.day}: ${workout.title}</h2>
+      <p style="margin:0 0 16px 0;color:var(--muted);font-size:0.85rem;">
+        ${state.isLive ? "Tick each set when done. Standard sets & completed supersets trigger a 90s rest timer." : "Review your exercises and target weights below. Hit Start Workout when ready."}
+      </p>
+
+      ${workout.blocks.map((block, bIdx) => {
+        if (block.type === "finisher") {
+          return `
+            <div class="exercise-block">
+              <div class="ex-header">
+                <span class="ex-order">${block.order}</span>
+                <span class="ex-name">Finisher: ${block.name}</span>
+              </div>
+              <div class="ex-meta">${block.rounds} rounds • ${block.workSec}s work / ${block.restSec}s rest • ${block.note}</div>
+              <div class="finisher-box">
+                <div id="finisherPhaseLabel" style="font-size:0.8rem;font-weight:700;color:var(--warning);">
+                  ${state.finisherDone ? "COMPLETED" : finisherState.running ? `Round ${finisherState.round}/${block.rounds} • ${finisherState.phase}` : `${block.rounds} Rounds (${block.workSec}s / ${block.restSec}s)`}
+                </div>
+                <div class="finisher-clock" id="finisherClock">
+                  ${finisherState.running ? `${finisherState.secLeft}s` : `${block.workSec}s`}
+                </div>
+                <button class="btn btn-ghost" style="border-color:var(--warning);color:var(--warning);" onclick="startFinisher(${bIdx})">
+                  ${finisherState.running ? "Restart Finisher Timer" : "Start Finisher Interval Timer"}
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        const renderExercise = (ex, exIdx) => {
+          const sets = state.sessionData[ex.id];
+          return `
+            <div class="exercise-block">
+              <div class="ex-header">
+                <span class="ex-order">${ex.order}</span>
+                <span class="ex-name">${ex.name}</span>
+              </div>
+              <div class="ex-meta">Target: ${ex.sets} × ${ex.targetReps} reps • ${ex.note}</div>
+              <table class="set-table">
+                <thead>
+                  <tr>
+                    <th>Set</th>
+                    <th>kg</th>
+                    <th>Reps</th>
+                    <th>Done</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${sets.map((s, sIdx) => `
+                    <tr>
+                      <td class="set-num">${sIdx + 1}</td>
+                      <td>
+                        <input type="number" step="0.5" value="${s.weight}"
+                          onchange="updateInput('${ex.id}', ${sIdx}, 'weight', this.value)" />
+                      </td>
+                      <td>
+                        <input type="number" value="${s.reps}"
+                          onchange="updateInput('${ex.id}', ${sIdx}, 'reps', this.value)" />
+                      </td>
+                      <td>
+                        <button class="check-btn ${s.done ? "done" : ""}"
+                          ${!state.isLive ? "disabled" : ""}
+                          onclick="toggleSet(${bIdx}, ${exIdx}, ${sIdx})">✓</button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        };
+
+        if (block.type === "superset") {
+          return `
+            <div class="superset-group">
+              <div class="superset-banner">
+                <span>⚡ ${block.label}</span>
+              </div>
+              ${block.exercises.map((ex, exIdx) => renderExercise(ex, exIdx)).join("")}
+            </div>
+          `;
+        }
+
+        return renderExercise(block.exercises[0], 0);
+      }).join("")}
+    `;
+  }
+}
+
+updateWeekBadge();
+render();
+</script>
+</body>
+</html>
